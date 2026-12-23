@@ -849,3 +849,18 @@ def test_filter_transactions_on_date_boundaries(client):
     assert "Start Boundary" in titles
     assert "Middle Transaction" in titles
     assert "End Boundary" in titles
+
+
+def test_invalid_date_range(client):
+    response = client.get(
+        "/transactions/",
+        params={
+            "start_date": "2026-12-25T00:00:00",
+            "end_date": "2026-12-20T00:00:00"
+        }
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == (
+        "start_date cannot be later than end_date"
+    )

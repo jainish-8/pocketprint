@@ -6,11 +6,8 @@ from fastapi import FastAPI, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import func
 
-
 from .database import engine, Base, get_db
 from . import models, schemas
-
-
 
 
 # Initialize FastAPI
@@ -76,32 +73,44 @@ def get_transactions(
     search: str | None = Query(default=None),
     db: Session = Depends(get_db)
 ):
+    # Validate date range
+    if start_date and end_date and start_date > end_date:
+        raise HTTPException(
+            status_code=422,
+            detail="start_date cannot be later than end_date"
+        )
+
     query = db.query(models.Transaction)
 
+    # Filter by transaction type
     if transaction_type:
         query = query.filter(
             models.Transaction.type == transaction_type
         )
 
+    # Filter by category
     if category:
         query = query.filter(
             models.Transaction.category == category
         )
 
+    # Filter by start date
     if start_date:
         query = query.filter(
             models.Transaction.transaction_date >= start_date
         )
 
+    # Filter by end date
     if end_date:
         query = query.filter(
             models.Transaction.transaction_date <= end_date
         )
 
+    # Search transactions by title
     if search:
         query = query.filter(
             models.Transaction.title.ilike(f"%{search}%")
-    )
+        )
 
     transactions = query.all()
 
@@ -147,7 +156,6 @@ def monthly_summary(
         "total_expenses": total_expenses,
         "balance": balance
     }
-
 
 
 # Retrieve a single transaction by ID
