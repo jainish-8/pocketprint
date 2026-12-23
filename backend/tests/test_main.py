@@ -424,3 +424,36 @@ def test_filter_transactions_with_invalid_type(client):
     )
 
     assert response.status_code == 422
+
+def test_monthly_summary_with_invalid_month(client):
+    response = client.get(
+        "/summary/monthly",
+        params={
+            "year": 2026,
+            "month": 15
+        }
+    )
+
+    assert response.status_code == 422
+
+def test_update_nonexistent_transaction(client):
+    updated_data = {
+        "title": "Updated Transaction",
+        "amount": 500,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.put(
+        "/transactions/999999",
+        json=updated_data
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Transaction not found"
+
+def test_delete_nonexistent_transaction(client):
+    response = client.delete("/transactions/999999")
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Transaction not found"
