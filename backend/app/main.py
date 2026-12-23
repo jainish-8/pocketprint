@@ -1,0 +1,229 @@
+
+from datetime import datetime
+from typing import Literal
+
+from fastapi import FastAPI, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+from sqlalchemy import func
+
+
+from .database import engine, Base, get_db
+from . import models, schemas
+
+
+
+
+# Initialize FastAPI
+app = FastAPI(title="Pocketprint API")
+
+
+# Create database tables
+Base.metadata.create_all(bind=engine)
+
+
+# Home endpoint
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to Pocketprint!",
+        "status": "running"
+    }
+
+
+# Health check endpoint
+@app.get("/health")
+def health_check():
+    return {"status": "healthy"}
+
+
+# Create a new transaction
+@app.post(
+    "/transactions/",
+    response_model=schemas.TransactionResponse
+)
+def create_transaction(
+    transaction: schemas.TransactionCreate,
+    db: Session = Depends(get_db)
+):
+    new_transaction = models.Transaction(
+        title=transaction.title,
+        amount=transaction.amount,
+        type=transaction.type,
+        category=transaction.category,
+        transaction_date=transaction.transaction_date
+    )
+
+    db.add(new_transaction)
+    db.commit()
+    db.refresh(new_transaction)
+
+    return new_transaction
+
+
+# Retrieve transactions with optional filters
+@app.get(
+    "/transactions/",
+    response_model=list[schemas.TransactionResponse]
+)
+def get_transactions(
+    transaction_type: Literal["income", "expense"] | None = Query(
+        default=None,
+        alias="type"
+    ),
+    category: str | None = Query(default=None),
+    start_date: datetime | None = Query(default=None),
+    end_date: datetime | None = Query(default=None),
+    search: str | None = Query(default=None),
+    db: Session = Depends(get_db)
+):
+    query = db.query(models.Transaction)
+
+    if transaction_type:
+        query = query.filter(
+            models.Transaction.type == transaction_type
+        )
+
+    if category:
+        query = query.filter(
+            models.Transaction.category == category
+        )
+
+    if start_date:
+        query = query.filter(
+            models.Transaction.transaction_date >= start_date
+        )
+
+    if end_date:
+        query = query.filter(
+            models.Transaction.transaction_date <= end_date
+        )
+
+    if search:
+        query = query.filter(
+            models.Transaction.title.ilike(f"%{search}%")
+    )
+
+    transactions = query.all()
+
+    return transactions
+
+
+# Get monthly financial summary
+@app.get("/summary/monthly")
+def monthly_summary(
+    year: int = Query(default=2026, ge=2000),
+    month: int = Query(default=12, ge=1, le=12),
+    db: Session = Depends(get_db)
+):
+    start_date = datetime(year, month, 1)
+
+    if month == 12:
+        end_date = datetime(year + 1, 1, 1)
+    else:
+        end_date = datetime(year, month + 1, 1)
+
+    total_income = db.query(
+        func.coalesce(func.sum(models.Transaction.amount), 0)
+    ).filter(
+        models.Transaction.type == "income",
+        models.Transaction.transaction_date >= start_date,
+        models.Transaction.transaction_date < end_date
+    ).scalar()
+
+    total_expenses = db.query(
+        func.coalesce(func.sum(models.Transaction.amount), 0)
+    ).filter(
+        models.Transaction.type == "expense",
+        models.Transaction.transaction_date >= start_date,
+        models.Transaction.transaction_date < end_date
+    ).scalar()
+
+    balance = total_income - total_expenses
+
+    return {
+        "year": year,
+        "month": month,
+        "total_income": total_income,
+        "total_expenses": total_expenses,
+        "balance": balance
+    }
+
+
+
+# Retrieve a single transaction by ID
+@app.get(
+    "/transactions/{transaction_id}",
+    response_model=schemas.TransactionResponse
+)
+def get_transaction(
+    transaction_id: int,
+    db: Session = Depends(get_db)
+):
+    transaction = db.query(models.Transaction).filter(
+        models.Transaction.id == transaction_id
+    ).first()
+
+    if transaction is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found"
+        )
+
+    return transaction
+
+
+# Update an existing transaction
+@app.put(
+    "/transactions/{transaction_id}",
+    response_model=schemas.TransactionResponse
+)
+def update_transaction(
+    transaction_id: int,
+    updated_data: schemas.TransactionCreate,
+    db: Session = Depends(get_db)
+):
+    transaction = db.query(models.Transaction).filter(
+        models.Transaction.id == transaction_id
+    ).first()
+
+    if transaction is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found"
+        )
+
+    transaction.title = updated_data.title
+    transaction.amount = updated_data.amount
+    transaction.type = updated_data.type
+    transaction.category = updated_data.category
+    transaction.transaction_date = updated_data.transaction_date
+
+    db.commit()
+    db.refresh(transaction)
+
+    return transaction
+
+
+# Delete an existing transaction
+@app.delete("/transactions/{transaction_id}")
+def delete_transaction(
+    transaction_id: int,
+    db: Session = Depends(get_db)
+):
+    transaction = db.query(models.Transaction).filter(
+        models.Transaction.id == transaction_id
+    ).first()
+
+    if transaction is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found"
+        )
+
+    db.delete(transaction)
+    db.commit()
+
+    return {
+        "message": "Transaction deleted successfully",
+        "id": transaction_id
+    }
