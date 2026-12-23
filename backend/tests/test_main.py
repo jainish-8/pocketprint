@@ -674,3 +674,130 @@ def test_search_transactions_with_no_results(client):
 
     assert response.status_code == 200
     assert response.json() == []
+
+def test_filter_transactions_by_type_and_category(client):
+    transactions = [
+        {
+            "title": "Coffee",
+            "amount": 150,
+            "type": "expense",
+            "category": "Food"
+        },
+        {
+            "title": "Salary",
+            "amount": 30000,
+            "type": "income",
+            "category": "Salary"
+        },
+        {
+            "title": "Groceries",
+            "amount": 1200,
+            "type": "expense",
+            "category": "Food"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={
+            "type": "expense",
+            "category": "Food"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 2
+    assert all(item["type"] == "expense" for item in data)
+    assert all(item["category"] == "Food" for item in data)
+
+def test_search_transactions_by_type(client):
+    transactions = [
+        {
+            "title": "Freelance Project",
+            "amount": 8000,
+            "type": "income",
+            "category": "Work"
+        },
+        {
+            "title": "Freelance Shopping",
+            "amount": 2000,
+            "type": "expense",
+            "category": "Shopping"
+        },
+        {
+            "title": "Monthly Salary",
+            "amount": 30000,
+            "type": "income",
+            "category": "Salary"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={
+            "search": "Freelance",
+            "type": "income"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["title"] == "Freelance Project"
+    assert data[0]["type"] == "income"
+
+def test_filter_transactions_by_category_and_date(client):
+    transactions = [
+        {
+            "title": "Coffee",
+            "amount": 150,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-05T10:00:00"
+        },
+        {
+            "title": "Shopping",
+            "amount": 500,
+            "type": "expense",
+            "category": "Shopping",
+            "transaction_date": "2026-12-10T12:00:00"
+        },
+        {
+            "title": "Groceries",
+            "amount": 1200,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2027-01-05T10:00:00"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={
+            "category": "Food",
+            "start_date": "2026-12-01T00:00:00",
+            "end_date": "2026-12-31T23:59:59"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["title"] == "Coffee"
+    assert data[0]["category"] == "Food"
