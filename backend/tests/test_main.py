@@ -603,3 +603,74 @@ def test_create_transaction_with_default_date(client):
     data = response.json()
 
     assert data["transaction_date"] is not None
+
+def test_monthly_summary_with_no_transactions(client):
+    response = client.get(
+        "/summary/monthly",
+        params={"year": 2026, "month": 10}
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert float(data["total_income"]) == 0
+    assert float(data["total_expenses"]) == 0
+    assert float(data["balance"]) == 0
+
+def test_monthly_summary_with_income_only(client):
+    transaction = {
+        "title": "Freelance Payment",
+        "amount": 5000,
+        "type": "income",
+        "category": "Work",
+        "transaction_date": "2026-09-10T10:00:00"
+    }
+
+    client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/summary/monthly",
+        params={"year": 2026, "month": 9}
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert float(data["total_income"]) == 5000
+    assert float(data["total_expenses"]) == 0
+    assert float(data["balance"]) == 5000
+
+def test_monthly_summary_with_expenses_only(client):
+    transaction = {
+        "title": "Grocery Shopping",
+        "amount": 2000,
+        "type": "expense",
+        "category": "Food",
+        "transaction_date": "2026-08-10T10:00:00"
+    }
+
+    client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/summary/monthly",
+        params={"year": 2026, "month": 8}
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert float(data["total_income"]) == 0
+    assert float(data["total_expenses"]) == 2000
+    assert float(data["balance"]) == -2000
+
+def test_search_transactions_with_no_results(client):
+    response = client.get(
+        "/transactions/",
+        params={"search": "NonexistentTransaction"}
+    )
+
+    assert response.status_code == 200
+    assert response.json() == []
