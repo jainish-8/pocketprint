@@ -801,3 +801,51 @@ def test_filter_transactions_by_category_and_date(client):
     assert len(data) == 1
     assert data[0]["title"] == "Coffee"
     assert data[0]["category"] == "Food"
+
+def test_filter_transactions_on_date_boundaries(client):
+    transactions = [
+        {
+            "title": "Start Boundary",
+            "amount": 100,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-01T00:00:00"
+        },
+        {
+            "title": "Middle Transaction",
+            "amount": 200,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-15T12:00:00"
+        },
+        {
+            "title": "End Boundary",
+            "amount": 300,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-31T23:59:59"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={
+            "start_date": "2026-12-01T00:00:00",
+            "end_date": "2026-12-31T23:59:59"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 3
+
+    titles = {item["title"] for item in data}
+
+    assert "Start Boundary" in titles
+    assert "Middle Transaction" in titles
+    assert "End Boundary" in titles
