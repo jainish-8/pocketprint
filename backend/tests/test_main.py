@@ -541,3 +541,65 @@ def test_create_transaction_with_too_many_digits(client):
     response = client.post("/transactions/", json=transaction)
 
     assert response.status_code == 422
+
+def test_create_transaction_with_invalid_date(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150,
+        "type": "expense",
+        "category": "Food",
+        "transaction_date": "not-a-valid-date"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_without_amount(client):
+    transaction = {
+        "title": "Coffee",
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_without_type(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150,
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_without_category(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150,
+        "type": "expense"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_default_date(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["transaction_date"] is not None
