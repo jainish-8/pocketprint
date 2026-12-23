@@ -135,3 +135,292 @@ def test_update_transaction(client):
     assert data["type"] == "expense"
     assert data["category"] == "Food"
 
+
+def test_delete_transaction(client):
+    transaction_data = {
+        "title": "Temporary Expense",
+        "amount": 300,
+        "type": "expense",
+        "category": "Testing",
+        "transaction_date": "2026-12-23T15:00:00"
+    }
+
+    create_response = client.post(
+        "/transactions/",
+        json=transaction_data
+    )
+
+    transaction_id = create_response.json()["id"]
+
+    response = client.delete(
+        f"/transactions/{transaction_id}"
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "message": "Transaction deleted successfully",
+        "id": transaction_id
+    }
+
+    # Verify that the transaction no longer exists
+    get_response = client.get(
+        f"/transactions/{transaction_id}"
+    )
+
+    assert get_response.status_code == 404
+
+
+
+def test_filter_transactions_by_type(client):
+    transactions = [
+        {
+            "title": "Salary",
+            "amount": 30000,
+            "type": "income",
+            "category": "Work",
+            "transaction_date": "2026-12-01T09:00:00"
+        },
+        {
+            "title": "Groceries",
+            "amount": 1500,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-02T10:00:00"
+        },
+        {
+            "title": "Freelance",
+            "amount": 5000,
+            "type": "income",
+            "category": "Work",
+            "transaction_date": "2026-12-03T11:00:00"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get("/transactions/?type=income")
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 2
+    assert all(item["type"] == "income" for item in data)
+
+
+def test_filter_transactions_by_category(client):
+    transactions = [
+        {
+            "title": "Groceries",
+            "amount": 1200,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-01T10:00:00"
+        },
+        {
+            "title": "Movie",
+            "amount": 500,
+            "type": "expense",
+            "category": "Entertainment",
+            "transaction_date": "2026-12-02T18:00:00"
+        },
+        {
+            "title": "Restaurant",
+            "amount": 800,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-03T20:00:00"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/?category=Food"
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 2
+    assert all(item["category"] == "Food" for item in data)
+
+
+
+def test_filter_transactions_by_date_range(client):
+    transactions = [
+        {
+            "title": "January Expense",
+            "amount": 500,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-01T10:00:00"
+        },
+        {
+            "title": "December Expense",
+            "amount": 1000,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-15T12:00:00"
+        },
+        {
+            "title": "January Next Month",
+            "amount": 700,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2027-01-05T10:00:00"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={
+            "start_date": "2026-12-01T00:00:00",
+            "end_date": "2026-12-31T23:59:59"
+        }
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 2
+    assert all(
+        item["transaction_date"].startswith("2026-12")
+        for item in data
+    )
+
+
+def test_search_transactions(client):
+    transactions = [
+        {
+            "title": "Coffee",
+            "amount": 150,
+            "type": "expense",
+            "category": "Food"
+        },
+        {
+            "title": "Freelance Project",
+            "amount": 8000,
+            "type": "income",
+            "category": "Work"
+        },
+        {
+            "title": "Shopping",
+            "amount": 2500,
+            "type": "expense",
+            "category": "Shopping"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={"search": "FREELANCE"}
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert len(data) == 1
+    assert data[0]["title"] == "Freelance Project"
+
+def test_monthly_summary(client):
+    transactions = [
+        {
+            "title": "Salary",
+            "amount": 30000,
+            "type": "income",
+            "category": "Salary",
+            "transaction_date": "2026-12-05T10:00:00"
+        },
+        {
+            "title": "Freelance",
+            "amount": 5000,
+            "type": "income",
+            "category": "Work",
+            "transaction_date": "2026-12-10T10:00:00"
+        },
+        {
+            "title": "Groceries",
+            "amount": 2000,
+            "type": "expense",
+            "category": "Food",
+            "transaction_date": "2026-12-15T10:00:00"
+        },
+        {
+            "title": "Shopping",
+            "amount": 1000,
+            "type": "expense",
+            "category": "Shopping",
+            "transaction_date": "2026-11-15T10:00:00"
+        }
+    ]
+
+    for transaction in transactions:
+        client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/summary/monthly",
+        params={"year": 2026, "month": 12}
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert float(data["total_income"]) == 35000
+    assert float(data["total_expenses"]) == 2000
+    assert float(data["balance"]) == 33000
+
+def test_create_transaction_with_invalid_amount(client):
+    transaction = {
+        "title": "Invalid Expense",
+        "amount": -500,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_invalid_type(client):
+    transaction = {
+        "title": "Savings",
+        "amount": 1000,
+        "type": "saving",
+        "category": "Other"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_without_title(client):
+    transaction = {
+        "amount": 500,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_filter_transactions_with_invalid_type(client):
+    response = client.get(
+        "/transactions/",
+        params={"type": "saving"}
+    )
+
+    assert response.status_code == 422
