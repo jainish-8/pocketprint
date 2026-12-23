@@ -457,3 +457,87 @@ def test_delete_nonexistent_transaction(client):
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Transaction not found"
+
+def test_create_transaction_with_empty_category(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150,
+        "type": "expense",
+        "category": ""
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_zero_amount(client):
+    transaction = {
+        "title": "Free Coffee",
+        "amount": 0,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_long_title(client):
+    transaction = {
+        "title": "A" * 101,
+        "amount": 500,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_long_category(client):
+    transaction = {
+        "title": "Groceries",
+        "amount": 500,
+        "type": "expense",
+        "category": "A" * 51
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_empty_title(client):
+    transaction = {
+        "title": "",
+        "amount": 500,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_too_many_decimal_places(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150.567,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+def test_create_transaction_with_too_many_digits(client):
+    transaction = {
+        "title": "Large Transaction",
+        "amount": 12345678901.00,
+        "type": "expense",
+        "category": "Other"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
