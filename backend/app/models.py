@@ -1,9 +1,12 @@
-from datetime import datetime
 
-from sqlalchemy import Column, Integer, String, Float, DateTime, Numeric
+from datetime import datetime
+from decimal import Decimal
+
+from sqlalchemy import Integer, String, DateTime, Numeric
 from sqlalchemy.orm import Mapped, mapped_column
 
 from .database import Base
+
 
 class Transaction(Base):
     __tablename__ = "transactions"
@@ -13,12 +16,14 @@ class Transaction(Base):
         primary_key=True,
         index=True
     )
+
     title: Mapped[str] = mapped_column(
         String,
         nullable=False
     )
-    amount: Mapped[float] = mapped_column(
-        Float, 
+
+    amount: Mapped[Decimal] = mapped_column(
+        Numeric(12, 2),
         nullable=False
     )
 
@@ -26,12 +31,14 @@ class Transaction(Base):
         String(10),
         nullable=False
     )
+
     category: Mapped[str] = mapped_column(
-        String, 
+        String,
         nullable=False
     )
+
     transaction_date: Mapped[datetime] = mapped_column(
-        DateTime, 
+        DateTime,
         default=datetime.today,
         nullable=False
     )
