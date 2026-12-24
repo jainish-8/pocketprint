@@ -867,9 +867,6 @@ def test_invalid_date_range(client):
 
 
 
-from datetime import datetime
-
-
 def test_monthly_summary_uses_current_month_by_default(client):
     current_date = datetime.now()
 
@@ -904,3 +901,139 @@ def test_monthly_summary_uses_current_month_when_only_year_provided(client):
     assert response.status_code == 200
     assert response.json()["year"] == 2025
     assert response.json()["month"] == current_date.month
+
+
+# Additional edge-case tests
+
+def test_create_transaction_with_whitespace_title(client):
+    transaction = {
+        "title": "   ",
+        "amount": 150,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+
+def test_create_transaction_with_whitespace_category(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150,
+        "type": "expense",
+        "category": "   "
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 422
+
+
+def test_create_transaction_strips_surrounding_whitespace(client):
+    transaction = {
+        "title": "  Coffee  ",
+        "amount": 150,
+        "type": "expense",
+        "category": "  Food  "
+    }
+
+    response = client.post("/transactions/", json=transaction)
+
+    assert response.status_code == 200
+    assert response.json()["title"] == "Coffee"
+    assert response.json()["category"] == "Food"
+
+
+def test_filter_transactions_with_whitespace_category(client):
+    response = client.get(
+        "/transactions/",
+        params={"category": "   "}
+    )
+
+    assert response.status_code == 422
+
+
+def test_search_transactions_with_whitespace_query(client):
+    response = client.get(
+        "/transactions/",
+        params={"search": "   "}
+    )
+
+    assert response.status_code == 422
+
+
+def test_monthly_summary_for_december_9999(client):
+    response = client.get(
+        "/summary/monthly",
+        params={"year": 9999, "month": 12}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["year"] == 9999
+    assert response.json()["month"] == 12
+    assert float(response.json()["total_income"]) == 0
+    assert float(response.json()["total_expenses"]) == 0
+
+
+def test_monthly_summary_rejects_year_above_9999(client):
+    response = client.get(
+        "/summary/monthly",
+        params={"year": 10000, "month": 1}
+    )
+
+    assert response.status_code == 422
+
+
+def test_filter_transactions_rejects_mixed_timezone_formats(client):
+    response = client.get(
+        "/transactions/",
+        params={
+            "start_date": "2026-12-01T00:00:00",
+            "end_date": "2026-12-31T23:59:59+00:00"
+        }
+    )
+
+    assert response.status_code == 422
+
+
+def test_category_filter_ignores_surrounding_whitespace(client):
+    transaction = {
+        "title": "Groceries",
+        "amount": 500,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={"category": "  Food  "}
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["category"] == "Food"
+
+
+def test_search_ignores_surrounding_whitespace(client):
+    transaction = {
+        "title": "Coffee",
+        "amount": 150,
+        "type": "expense",
+        "category": "Food"
+    }
+
+    client.post("/transactions/", json=transaction)
+
+    response = client.get(
+        "/transactions/",
+        params={"search": "  Coffee  "}
+    )
+
+    assert response.status_code == 200
+    assert len(response.json()) == 1
+    assert response.json()[0]["title"] == "Coffee"
+
