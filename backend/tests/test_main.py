@@ -1,11 +1,11 @@
-
+from datetime import datetime
 def test_home_endpoint(client):
     response = client.get("/")
 
     assert response.status_code == 200
     assert response.json() == {
         "message": "Welcome to Pocketprint!",
-        "status": "running"
+        "status": "running" 
     }
 
 
@@ -864,3 +864,43 @@ def test_invalid_date_range(client):
     assert response.json()["detail"] == (
         "start_date cannot be later than end_date"
     )
+
+
+
+from datetime import datetime
+
+
+def test_monthly_summary_uses_current_month_by_default(client):
+    current_date = datetime.now()
+
+    response = client.get("/summary/monthly")
+
+    assert response.status_code == 200
+    assert response.json()["year"] == current_date.year
+    assert response.json()["month"] == current_date.month
+
+
+def test_monthly_summary_uses_current_year_when_only_month_provided(client):
+    current_date = datetime.now()
+
+    response = client.get(
+        "/summary/monthly",
+        params={"month": 6}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["year"] == current_date.year
+    assert response.json()["month"] == 6
+
+
+def test_monthly_summary_uses_current_month_when_only_year_provided(client):
+    current_date = datetime.now()
+
+    response = client.get(
+        "/summary/monthly",
+        params={"year": 2025}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["year"] == 2025
+    assert response.json()["month"] == current_date.month

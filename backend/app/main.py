@@ -117,13 +117,22 @@ def get_transactions(
     return transactions
 
 
+
 # Get monthly financial summary
 @app.get("/summary/monthly")
 def monthly_summary(
-    year: int = Query(default=2026, ge=2000),
-    month: int = Query(default=12, ge=1, le=12),
+    year: int | None = Query(default=None, ge=2000),
+    month: int | None = Query(default=None, ge=1, le=12),
     db: Session = Depends(get_db)
 ):
+    # Get the current date
+    current_date = datetime.now()
+
+    # Use the current year/month if not provided
+    year = year if year is not None else current_date.year
+    month = month if month is not None else current_date.month
+
+    # Calculate the date range for the requested month
     start_date = datetime(year, month, 1)
 
     if month == 12:
@@ -131,6 +140,7 @@ def monthly_summary(
     else:
         end_date = datetime(year, month + 1, 1)
 
+    # Calculate total income
     total_income = db.query(
         func.coalesce(func.sum(models.Transaction.amount), 0)
     ).filter(
@@ -139,6 +149,7 @@ def monthly_summary(
         models.Transaction.transaction_date < end_date
     ).scalar()
 
+    # Calculate total expenses
     total_expenses = db.query(
         func.coalesce(func.sum(models.Transaction.amount), 0)
     ).filter(
@@ -147,6 +158,7 @@ def monthly_summary(
         models.Transaction.transaction_date < end_date
     ).scalar()
 
+    # Calculate remaining balance
     balance = total_income - total_expenses
 
     return {
