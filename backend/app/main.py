@@ -10,10 +10,18 @@ from sqlalchemy.orm import Session
 from .database import engine, Base, get_db
 from . import models, schemas
 
+from fastapi.middleware.cors import CORSMiddleware
+
 
 # Initialize FastAPI
 app = FastAPI(title="Pocketprint API")
-
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # Create database tables
 Base.metadata.create_all(bind=engine)

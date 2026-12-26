@@ -1,0 +1,320 @@
+import { useEffect, useState } from 'react'
+import './App.css'
+
+function App() {
+  const [transactions, setTransactions] = useState([])
+  const [editingId, setEditingId] = useState(null)
+  const [formData, setFormData] = useState({
+  title: '',
+  amount: '',
+  type: 'expense',
+  category: ''
+})
+  const handleInputChange = (event) => {
+  const { name, value } = event.target
+
+  setFormData((previousData) => ({
+    ...previousData,
+    [name]: value
+  }))
+}
+
+const handleEdit = (transaction) => {
+  setEditingId(transaction.id)
+
+  setFormData({
+    title: transaction.title,
+    amount: transaction.amount,
+    type: transaction.type,
+    category: transaction.category
+  })
+}
+
+const handleDelete = async (transactionId) => {
+  try {
+    const response = await fetch(
+      `http://127.0.0.1:8002/transactions/${transactionId}`,
+      {
+        method: 'DELETE'
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`)
+    }
+
+    await fetchTransactions()
+
+  } catch (error) {
+    console.error('Error deleting transaction:', error)
+  }
+}
+
+const handleSubmit = async (event) => {
+  event.preventDefault()
+
+  try {
+    const isEditing = editingId !== null
+
+    const response = await fetch(
+      isEditing
+        ? `http://127.0.0.1:8002/transactions/${editingId}`
+        : 'http://127.0.0.1:8002/transactions/',
+      {
+        method: isEditing ? 'PUT' : 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+      }
+    )
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`)
+    }
+
+    await response.json()
+
+    await fetchTransactions()
+
+    setFormData({
+      title: '',
+      amount: '',
+      type: 'expense',
+      category: ''
+    })
+
+    setEditingId(null)
+
+  } catch (error) {
+    console.error('Error saving transaction:', error)
+  }
+}
+
+
+  const totalIncome = transactions
+  .filter((transaction) => transaction.type === 'income')
+  .reduce((total, transaction) => total + Number(transaction.amount), 0)
+
+const totalExpenses = transactions
+  .filter((transaction) => transaction.type === 'expense')
+  .reduce((total, transaction) => total + Number(transaction.amount), 0)
+
+const totalBalance = totalIncome - totalExpenses
+
+const fetchTransactions = async () => {
+  try {
+    const response = await fetch(
+      'http://127.0.0.1:8002/transactions/'
+    )
+
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`)
+    }
+
+    const data = await response.json()
+    setTransactions(data)
+
+  } catch (error) {
+    console.error('Error fetching transactions:', error)
+  }
+}
+
+useEffect(() => {
+  async function loadTransactions() {
+    await fetchTransactions()
+  }
+
+  loadTransactions()
+}, [])
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <h2>Pocketprint.</h2>
+
+        <nav>
+          <a href="#" className="active">Dashboard</a>
+          <a href="#">Transactions</a>
+          <a href="#">Budgets</a>
+          <a href="#">Settings</a>
+        </nav>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <h1>Dashboard</h1>
+          <p>Welcome back!</p>
+        </header>
+
+        <section className="overview">
+          <h2>Your financial overview</h2>
+          <p>Your money, made easier to understand.</p>
+
+<div className="summary-cards">
+  <div className="summary-card balance">
+    <p>Total Balance</p>
+    <h3>
+      {totalBalance.toLocaleString('en-IN', {
+        style: 'currency',
+        currency: 'INR'
+      })}
+    </h3>
+  </div>
+
+  <div className="summary-card income">
+    <p>Total Income</p>
+    <h3>
+      {totalIncome.toLocaleString('en-IN', {
+        style: 'currency',
+        currency: 'INR'
+      })}
+    </h3>
+  </div>
+
+  <div className="summary-card expense">
+    <p>Total Expenses</p>
+    <h3>
+      {totalExpenses.toLocaleString('en-IN', {
+        style: 'currency',
+        currency: 'INR'
+      })}
+    </h3>
+  </div>
+</div>
+          <div className="add-transaction">
+  <h2>Add New Transaction</h2>
+
+  <form onSubmit={handleSubmit}>
+    <div className="form-group">
+      <label htmlFor="title">Title</label>
+      <input
+        type="text"
+        id="title"
+        name="title"
+        placeholder="e.g. Grocery Shopping"
+        value={formData.title}
+        onChange={handleInputChange}
+        required
+      />
+    </div>
+
+    <div className="form-group">
+      <label htmlFor="amount">Amount (₹)</label>
+      <input
+        type="number"
+        id="amount"
+        name="amount"
+        placeholder="Enter amount"
+        value={formData.amount}
+        onChange={handleInputChange}
+        min="0.01"
+        step="0.01"
+        required
+      />
+    </div>
+
+    <div className="form-group">
+      <label htmlFor="type">Transaction Type</label>
+      <select
+        id="type"
+        name="type"
+        value={formData.type}
+        onChange={handleInputChange}
+      >
+        <option value="expense">Expense</option>
+        <option value="income">Income</option>
+      </select>
+    </div>
+
+    <div className="form-group">
+      <label htmlFor="category">Category</label>
+      <input
+        type="text"
+        id="category"
+        name="category"
+        placeholder="e.g. Food, Salary, Bills"
+        value={formData.category}
+        onChange={handleInputChange}
+        required
+      />
+    </div>
+
+    <button type="submit">
+  {editingId !== null ? 'Save Changes' : 'Add Transaction'}
+</button>
+  </form>
+</div>
+
+
+          <div className="recent-transactions">
+            <div className="section-heading">
+              <h2>Recent Transactions</h2>
+              <a href="#">View all</a>
+            </div>
+
+            <div className="transaction-list">
+              {transactions.map((transaction) => (
+                <div
+                  className="transaction-item"
+                  key={transaction.id}
+                >
+                  <div className="transaction-info">
+                    <h3>{transaction.title}</h3>
+
+                    <p>
+                      {transaction.category} ·{' '}
+                      {new Date(
+                        transaction.transaction_date
+                      ).toLocaleDateString('en-IN', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                      })}
+                    </p>
+                  </div>
+
+                  <span
+                    className={
+                      transaction.type === 'income'
+                        ? 'income-amount'
+                        : 'expense-amount'
+                    }
+                  >
+                    {transaction.type === 'income' ? '+' : '-'}
+                    {Number(transaction.amount).toLocaleString(
+                      'en-IN',
+                      {
+                        style: 'currency',
+                        currency: 'INR'
+                      }
+                    )}
+                  </span>
+                  <button
+  type="button"
+  onClick={() =>  handleEdit(transaction)}
+>
+  Edit
+</button>
+
+<button
+  type="button"
+  onClick={() =>  handleDelete(transaction.id)}
+>
+  Delete
+</button>
+                </div>
+              ))}
+
+              {transactions.length === 0 && (
+                <p>No transactions found.</p>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  )
+}
+
+export default App
