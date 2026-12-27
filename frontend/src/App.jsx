@@ -3,7 +3,12 @@ import './App.css'
 
 function App() {
   const [transactions, setTransactions] = useState([])
+  
   const [editingId, setEditingId] = useState(null)
+  const [notification, setNotification] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  
+
   const [formData, setFormData] = useState({
   title: '',
   amount: '',
@@ -44,14 +49,19 @@ const handleDelete = async (transactionId) => {
     }
 
     await fetchTransactions()
+    setNotification('Transaction deleted successfully!')
 
   } catch (error) {
     console.error('Error deleting transaction:', error)
+    setNotification('Error deleting transaction. Please try again.')
   }
 }
 
+
 const handleSubmit = async (event) => {
   event.preventDefault()
+  setNotification('')
+  setIsSubmitting(true)
 
   try {
     const isEditing = editingId !== null
@@ -74,8 +84,13 @@ const handleSubmit = async (event) => {
     }
 
     await response.json()
-
     await fetchTransactions()
+
+    setNotification(
+      isEditing
+        ? 'Transaction updated successfully!'
+        : 'Transaction added successfully!'
+    )
 
     setFormData({
       title: '',
@@ -88,8 +103,13 @@ const handleSubmit = async (event) => {
 
   } catch (error) {
     console.error('Error saving transaction:', error)
+    setNotification('Error saving transaction. Please try again.')
+
+  } finally {
+    setIsSubmitting(false)
   }
 }
+
 
 
   const totalIncome = transactions
@@ -128,6 +148,16 @@ useEffect(() => {
   loadTransactions()
 }, [])
 
+useEffect(() => {
+  if (!notification) return
+
+  const timer = setTimeout(() => {
+    setNotification('')
+  }, 3000)
+
+  return () => clearTimeout(timer)
+}, [notification])
+
   return (
     <div className="app">
       <aside className="sidebar">
@@ -148,6 +178,18 @@ useEffect(() => {
         </header>
 
         <section className="overview">
+
+          {notification && (
+  <div
+    className={`notification ${
+      notification.startsWith('Error') ? 'error' : 'success'
+    }`}
+  >
+    {notification}
+  </div>
+)}
+
+
           <h2>Your financial overview</h2>
           <p>Your money, made easier to understand.</p>
 
@@ -240,10 +282,15 @@ useEffect(() => {
       />
     </div>
 
-    <button type="submit">
-  {editingId !== null ? 'Save Changes' : 'Add Transaction'}
-</button>
-  </form>
+    <button type="submit" disabled={isSubmitting}>
+  {isSubmitting
+    ? 'Saving...'
+    : editingId !== null
+      ? 'Save Changes'
+      : 'Add Transaction'}
+</button>  
+
+</form>
 </div>
 
 

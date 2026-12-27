@@ -301,3 +301,15 @@
   }
 }
 
+/* Success Notification */
+.notification.success {
+  background-color: #eaf2eb;
+  border-color: #dce9de;
+  color: #315c43;
+}
+
+.notification.error {
+  background-color: #fbeceb;
+  border-color: #f0d5d2;
+  color: #a33f35;
+}
