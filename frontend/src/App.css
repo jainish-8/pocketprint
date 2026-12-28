@@ -177,14 +177,16 @@
   flex-direction: column;
 }
 
+ 
 .transaction-item {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px 90px 100px;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   padding: 18px 0;
   border-bottom: 1px solid #edf0eb;
 }
+
 
 .transaction-item:last-child {
   border-bottom: none;
@@ -296,6 +298,24 @@
     padding: 20px;
   }
 
+  .transaction-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+}
+
+.transaction-info {
+  grid-column: 1 / -1;
+}
+
+.income-amount,
+.expense-amount {
+  grid-column: 1;
+}
+
+.transaction-item button {
+  grid-column: 2;
+}
+
   .add-transaction form {
     grid-template-columns: 1fr;
   }
@@ -312,4 +332,32 @@
   background-color: #fbeceb;
   border-color: #f0d5d2;
   color: #a33f35;
+}
+
+
+.transaction-item button {
+  padding: 8px 14px;
+  border: 1px solid #dce5dd;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #315c43;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.transaction-item button:hover {
+  background-color: #eaf2eb;
+  border-color: #b8cfbc;
+}
+
+.transaction-item button:last-child {
+  color: #a33f35;
+  border-color: #f0d5d2;
+}
+
+.transaction-item button:last-child:hover {
+  background-color: #fbeceb;
+  border-color: #e8b9b4;
 }
