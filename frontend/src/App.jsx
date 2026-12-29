@@ -35,6 +35,17 @@ const handleEdit = (transaction) => {
   })
 }
 
+const handleCancelEdit = () => {
+  setEditingId(null)
+
+  setFormData({
+    title: '',
+    amount: '',
+    type: 'expense',
+    category: ''
+  })
+}
+
 const handleDelete = async (transactionId) => {
   try {
     const response = await fetch(
@@ -290,6 +301,16 @@ useEffect(() => {
       : 'Add Transaction'}
 </button>  
 
+
+{editingId !== null && (
+  <button
+    type="button"
+    className="cancel-edit-button"
+    onClick={handleCancelEdit}
+  >
+    Cancel Edit
+  </button>
+)}
 </form>
 </div>
 

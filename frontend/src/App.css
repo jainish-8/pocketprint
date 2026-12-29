@@ -361,3 +361,50 @@
   background-color: #fbeceb;
   border-color: #e8b9b4;
 }
+
+.cancel-edit-button {
+  padding: 12px 20px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #68716a;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancel-edit-button:hover {
+  background-color: #f1f3ef;
+  border-color: #cbd4ca;
+}
+
+.add-transaction form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.add-transaction form button {
+  grid-column: auto;
+  justify-self: start;
+}
+.cancel-edit-button {
+  grid-column: 2;
+  grid-row: 5;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-actions .add-transaction button {
+  grid-column: auto;
+}
+.form-actions button {
+  grid-column: auto;
+  justify-self: auto;
+}
