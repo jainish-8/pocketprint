@@ -1,107 +1,42 @@
+
 import { useEffect, useState } from 'react'
 import './App.css'
 
 function App() {
   const [transactions, setTransactions] = useState([])
-  
   const [editingId, setEditingId] = useState(null)
   const [notification, setNotification] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
-  
 
   const [formData, setFormData] = useState({
-  title: '',
-  amount: '',
-  type: 'expense',
-  category: ''
-})
-  const handleInputChange = (event) => {
-  const { name, value } = event.target
-
-  setFormData((previousData) => ({
-    ...previousData,
-    [name]: value
-  }))
-}
-
-const handleEdit = (transaction) => {
-  setEditingId(transaction.id)
-
-  setFormData({
-    title: transaction.title,
-    amount: transaction.amount,
-    type: transaction.type,
-    category: transaction.category
-  })
-}
-
-const handleCancelEdit = () => {
-  setEditingId(null)
-
-  setFormData({
     title: '',
     amount: '',
     type: 'expense',
     category: ''
   })
-}
 
-const handleDelete = async (transactionId) => {
-  try {
-    const response = await fetch(
-      `http://127.0.0.1:8002/transactions/${transactionId}`,
-      {
-        method: 'DELETE'
-      }
-    )
+  const handleInputChange = (event) => {
+    const { name, value } = event.target
 
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`)
-    }
-
-    await fetchTransactions()
-    setNotification('Transaction deleted successfully!')
-
-  } catch (error) {
-    console.error('Error deleting transaction:', error)
-    setNotification('Error deleting transaction. Please try again.')
+    setFormData((previousData) => ({
+      ...previousData,
+      [name]: value
+    }))
   }
-}
 
+  const handleEdit = (transaction) => {
+    setEditingId(transaction.id)
 
-const handleSubmit = async (event) => {
-  event.preventDefault()
-  setNotification('')
-  setIsSubmitting(true)
+    setFormData({
+      title: transaction.title,
+      amount: transaction.amount,
+      type: transaction.type,
+      category: transaction.category
+    })
+  }
 
-  try {
-    const isEditing = editingId !== null
-
-    const response = await fetch(
-      isEditing
-        ? `http://127.0.0.1:8002/transactions/${editingId}`
-        : 'http://127.0.0.1:8002/transactions/',
-      {
-        method: isEditing ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(formData)
-      }
-    )
-
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`)
-    }
-
-    await response.json()
-    await fetchTransactions()
-
-    setNotification(
-      isEditing
-        ? 'Transaction updated successfully!'
-        : 'Transaction added successfully!'
-    )
+  const handleCancelEdit = () => {
+    setEditingId(null)
 
     setFormData({
       title: '',
@@ -109,65 +44,127 @@ const handleSubmit = async (event) => {
       type: 'expense',
       category: ''
     })
-
-    setEditingId(null)
-
-  } catch (error) {
-    console.error('Error saving transaction:', error)
-    setNotification('Error saving transaction. Please try again.')
-
-  } finally {
-    setIsSubmitting(false)
   }
-}
 
+  const handleDelete = async (transactionId) => {
+    try {
+      const response = await fetch(
+        `http://127.0.0.1:8002/transactions/${transactionId}`,
+        {
+          method: 'DELETE'
+        }
+      )
 
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`)
+      }
+
+      await fetchTransactions()
+      setNotification('Transaction deleted successfully!')
+
+    } catch (error) {
+      console.error('Error deleting transaction:', error)
+      setNotification('Error deleting transaction. Please try again.')
+    }
+  }
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    setNotification('')
+    setIsSubmitting(true)
+
+    try {
+      const isEditing = editingId !== null
+
+      const response = await fetch(
+        isEditing
+          ? `http://127.0.0.1:8002/transactions/${editingId}`
+          : 'http://127.0.0.1:8002/transactions/',
+        {
+          method: isEditing ? 'PUT' : 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(formData)
+        }
+      )
+
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`)
+      }
+
+      await response.json()
+      await fetchTransactions()
+
+      setNotification(
+        isEditing
+          ? 'Transaction updated successfully!'
+          : 'Transaction added successfully!'
+      )
+
+      setFormData({
+        title: '',
+        amount: '',
+        type: 'expense',
+        category: ''
+      })
+
+      setEditingId(null)
+
+    } catch (error) {
+      console.error('Error saving transaction:', error)
+      setNotification('Error saving transaction. Please try again.')
+
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
 
   const totalIncome = transactions
-  .filter((transaction) => transaction.type === 'income')
-  .reduce((total, transaction) => total + Number(transaction.amount), 0)
+    .filter((transaction) => transaction.type === 'income')
+    .reduce((total, transaction) => total + Number(transaction.amount), 0)
 
-const totalExpenses = transactions
-  .filter((transaction) => transaction.type === 'expense')
-  .reduce((total, transaction) => total + Number(transaction.amount), 0)
+  const totalExpenses = transactions
+    .filter((transaction) => transaction.type === 'expense')
+    .reduce((total, transaction) => total + Number(transaction.amount), 0)
 
-const totalBalance = totalIncome - totalExpenses
+  const totalBalance = totalIncome - totalExpenses
 
-const fetchTransactions = async () => {
-  try {
-    const response = await fetch(
-      'http://127.0.0.1:8002/transactions/'
-    )
+  const fetchTransactions = async () => {
+    try {
+      const response = await fetch(
+        'http://127.0.0.1:8002/transactions/'
+      )
 
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`)
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`)
+      }
+
+      const data = await response.json()
+      setTransactions(data)
+
+    } catch (error) {
+      console.error('Error fetching transactions:', error)
+    }
+  }
+
+  useEffect(() => {
+    async function loadTransactions() {
+      await fetchTransactions()
     }
 
-    const data = await response.json()
-    setTransactions(data)
+    loadTransactions()
+  }, [])
 
-  } catch (error) {
-    console.error('Error fetching transactions:', error)
-  }
-}
+  useEffect(() => {
+    if (!notification) return
 
-useEffect(() => {
-  async function loadTransactions() {
-    await fetchTransactions()
-  }
+    const timer = setTimeout(() => {
+      setNotification('')
+    }, 3000)
 
-  loadTransactions()
-}, [])
-
-useEffect(() => {
-  if (!notification) return
-
-  const timer = setTimeout(() => {
-    setNotification('')
-  }, 3000)
-
-  return () => clearTimeout(timer)
-}, [notification])
+    return () => clearTimeout(timer)
+  }, [notification])
 
   return (
     <div className="app">
@@ -191,129 +188,129 @@ useEffect(() => {
         <section className="overview">
 
           {notification && (
-  <div
-    className={`notification ${
-      notification.startsWith('Error') ? 'error' : 'success'
-    }`}
-  >
-    {notification}
-  </div>
-)}
-
+            <div
+              className={`notification ${
+                notification.startsWith('Error') ? 'error' : 'success'
+              }`}
+            >
+              {notification}
+            </div>
+          )}
 
           <h2>Your financial overview</h2>
           <p>Your money, made easier to understand.</p>
 
-<div className="summary-cards">
-  <div className="summary-card balance">
-    <p>Total Balance</p>
-    <h3>
-      {totalBalance.toLocaleString('en-IN', {
-        style: 'currency',
-        currency: 'INR'
-      })}
-    </h3>
-  </div>
+          <div className="summary-cards">
+            <div className="summary-card balance">
+              <p>Total Balance</p>
+              <h3>
+                {totalBalance.toLocaleString('en-IN', {
+                  style: 'currency',
+                  currency: 'INR'
+                })}
+              </h3>
+            </div>
 
-  <div className="summary-card income">
-    <p>Total Income</p>
-    <h3>
-      {totalIncome.toLocaleString('en-IN', {
-        style: 'currency',
-        currency: 'INR'
-      })}
-    </h3>
-  </div>
+            <div className="summary-card income">
+              <p>Total Income</p>
+              <h3>
+                {totalIncome.toLocaleString('en-IN', {
+                  style: 'currency',
+                  currency: 'INR'
+                })}
+              </h3>
+            </div>
 
-  <div className="summary-card expense">
-    <p>Total Expenses</p>
-    <h3>
-      {totalExpenses.toLocaleString('en-IN', {
-        style: 'currency',
-        currency: 'INR'
-      })}
-    </h3>
-  </div>
-</div>
+            <div className="summary-card expense">
+              <p>Total Expenses</p>
+              <h3>
+                {totalExpenses.toLocaleString('en-IN', {
+                  style: 'currency',
+                  currency: 'INR'
+                })}
+              </h3>
+            </div>
+          </div>
+
           <div className="add-transaction">
-  <h2>Add New Transaction</h2>
+            <h2>Add New Transaction</h2>
 
-  <form onSubmit={handleSubmit}>
-    <div className="form-group">
-      <label htmlFor="title">Title</label>
-      <input
-        type="text"
-        id="title"
-        name="title"
-        placeholder="e.g. Grocery Shopping"
-        value={formData.title}
-        onChange={handleInputChange}
-        required
-      />
-    </div>
+            <form onSubmit={handleSubmit}>
+              <div className="form-group">
+                <label htmlFor="title">Title</label>
+                <input
+                  type="text"
+                  id="title"
+                  name="title"
+                  placeholder="e.g. Grocery Shopping"
+                  value={formData.title}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
 
-    <div className="form-group">
-      <label htmlFor="amount">Amount (₹)</label>
-      <input
-        type="number"
-        id="amount"
-        name="amount"
-        placeholder="Enter amount"
-        value={formData.amount}
-        onChange={handleInputChange}
-        min="0.01"
-        step="0.01"
-        required
-      />
-    </div>
+              <div className="form-group">
+                <label htmlFor="amount">Amount (₹)</label>
+                <input
+                  type="number"
+                  id="amount"
+                  name="amount"
+                  placeholder="Enter amount"
+                  value={formData.amount}
+                  onChange={handleInputChange}
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+              </div>
 
-    <div className="form-group">
-      <label htmlFor="type">Transaction Type</label>
-      <select
-        id="type"
-        name="type"
-        value={formData.type}
-        onChange={handleInputChange}
-      >
-        <option value="expense">Expense</option>
-        <option value="income">Income</option>
-      </select>
-    </div>
+              <div className="form-group">
+                <label htmlFor="type">Transaction Type</label>
+                <select
+                  id="type"
+                  name="type"
+                  value={formData.type}
+                  onChange={handleInputChange}
+                >
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </div>
 
-    <div className="form-group">
-      <label htmlFor="category">Category</label>
-      <input
-        type="text"
-        id="category"
-        name="category"
-        placeholder="e.g. Food, Salary, Bills"
-        value={formData.category}
-        onChange={handleInputChange}
-        required
-      />
-    </div>
+              <div className="form-group">
+                <label htmlFor="category">Category</label>
+                <input
+                  type="text"
+                  id="category"
+                  name="category"
+                  placeholder="e.g. Food, Salary, Bills"
+                  value={formData.category}
+                  onChange={handleInputChange}
+                  required
+                />
+              </div>
 
-    <button type="submit" disabled={isSubmitting}>
-  {isSubmitting
-    ? 'Saving...'
-    : editingId !== null
-      ? 'Save Changes'
-      : 'Add Transaction'}
-</button>  
+              <div className="form-actions">
+                <button type="submit" disabled={isSubmitting}>
+                  {isSubmitting
+                    ? 'Saving...'
+                    : editingId !== null
+                      ? 'Save Changes'
+                      : 'Add Transaction'}
+                </button>
 
-
-{editingId !== null && (
-  <button
-    type="button"
-    className="cancel-edit-button"
-    onClick={handleCancelEdit}
-  >
-    Cancel Edit
-  </button>
-)}
-</form>
-</div>
-
+                {editingId !== null && (
+                  <button
+                    type="button"
+                    className="cancel-edit-button"
+                    onClick={handleCancelEdit}
+                  >
+                    Cancel Edit
+                  </button>
+                )}
+              </div>
+            </form>
+          </div>
 
           <div className="recent-transactions">
             <div className="section-heading">
@@ -358,19 +355,20 @@ useEffect(() => {
                       }
                     )}
                   </span>
-                  <button
-  type="button"
-  onClick={() =>  handleEdit(transaction)}
->
-  Edit
-</button>
 
-<button
-  type="button"
-  onClick={() =>  handleDelete(transaction.id)}
->
-  Delete
-</button>
+                  <button
+                    type="button"
+                    onClick={() => handleEdit(transaction)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleDelete(transaction.id)}
+                  >
+                    Delete
+                  </button>
                 </div>
               ))}
 
