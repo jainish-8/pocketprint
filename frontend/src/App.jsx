@@ -7,6 +7,10 @@ function App() {
   const [editingId, setEditingId] = useState(null)
   const [notification, setNotification] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [typeFilter, setTypeFilter] = useState('all')
+  const [startDate, setStartDate] = useState('')
+  const [endDate, setEndDate] = useState('')
 
   const [formData, setFormData] = useState({
     title: '',
@@ -47,6 +51,11 @@ function App() {
   }
 
   const handleDelete = async (transactionId) => {
+    const confirmDelete = window.confirm(
+  'Are you sure you want to delete this transaction?'
+)
+
+if (!confirmDelete) return
     try {
       const response = await fetch(
         `http://127.0.0.1:8002/transactions/${transactionId}`,
@@ -129,6 +138,33 @@ function App() {
     .reduce((total, transaction) => total + Number(transaction.amount), 0)
 
   const totalBalance = totalIncome - totalExpenses
+  const filteredTransactions = transactions.filter((transaction) => {
+  const searchValue = searchTerm.toLowerCase()
+
+  const matchesSearch =
+    transaction.title.toLowerCase().includes(searchValue) ||
+    transaction.category.toLowerCase().includes(searchValue)
+
+  const matchesType =
+    typeFilter === 'all' || transaction.type === typeFilter
+
+  const transactionDate = new Date(transaction.transaction_date)
+    .toISOString()
+    .split('T')[0]
+
+  const matchesStartDate =
+    !startDate || transactionDate >= startDate
+
+  const matchesEndDate =
+    !endDate || transactionDate <= endDate
+
+  return (
+    matchesSearch &&
+    matchesType &&
+    matchesStartDate &&
+    matchesEndDate
+  )
+})
 
   const fetchTransactions = async () => {
     try {
@@ -318,8 +354,73 @@ function App() {
               <a href="#">View all</a>
             </div>
 
+            <div className="transaction-search">
+  <input
+    type="text"
+    placeholder="Search transactions by title or category..."
+    value={searchTerm}
+    onChange={(event) => setSearchTerm(event.target.value)}
+  />
+</div>
+
+
+<div className="filter-controls">
+
+  <div className="transaction-filter">
+    <label htmlFor="typeFilter">Transaction Type</label>
+
+    <select
+      id="typeFilter"
+      value={typeFilter}
+      onChange={(event) => setTypeFilter(event.target.value)}
+    >
+      <option value="all">All Transactions</option>
+      <option value="income">Income Only</option>
+      <option value="expense">Expenses Only</option>
+    </select>
+  </div>
+
+  <div className="date-filter">
+    <div>
+      <label htmlFor="startDate">From</label>
+      <input
+        type="date"
+        id="startDate"
+        value={startDate}
+        max={endDate || undefined}
+        onChange={(event) => setStartDate(event.target.value)}
+      />
+    </div>
+
+    <div>
+      <label htmlFor="endDate">To</label>
+      <input
+        type="date"
+        id="endDate"
+        value={endDate}
+        min={startDate || undefined}
+        onChange={(event) => setEndDate(event.target.value)}
+      />
+    </div>
+  </div>
+
+  <button
+    type="button"
+    className="clear-filters-button"
+    onClick={() => {
+      setSearchTerm('')
+      setTypeFilter('all')
+      setStartDate('')
+      setEndDate('')
+    }}
+  >
+    Clear Filters
+  </button>
+
+</div>
+
             <div className="transaction-list">
-              {transactions.map((transaction) => (
+              {filteredTransactions.map((transaction) => (
                 <div
                   className="transaction-item"
                   key={transaction.id}
@@ -372,9 +473,13 @@ function App() {
                 </div>
               ))}
 
-              {transactions.length === 0 && (
-                <p>No transactions found.</p>
-              )}
+              {filteredTransactions.length === 0 && (
+  <p>
+    {searchTerm
+      ? 'No matching transactions found.'
+      : 'No transactions found.'}
+  </p>
+)}
             </div>
           </div>
         </section>

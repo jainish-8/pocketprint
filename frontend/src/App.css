@@ -408,3 +408,399 @@
   grid-column: auto;
   justify-self: auto;
 }
+
+.transaction-search {
+  margin-bottom: 20px;
+}
+
+.transaction-search input {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.transaction-search input:focus {
+  border-color: #477a59;
+  box-shadow: 0 0 0 3px rgba(71, 122, 89, 0.12);
+}
+
+.transaction-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.transaction-filter label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #465047;
+}
+
+.transaction-filter select {
+  padding: 10px 14px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #303830;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.transaction-filter select:focus {
+  border-color: #477a59;
+  box-shadow: 0 0 0 3px rgba(71, 122, 89, 0.12);
+}
+
+.date-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.date-filter div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-filter label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #465047;
+}
+
+.date-filter input {
+  padding: 10px 12px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #303830;
+  font-size: 14px;
+}
+
+.clear-filters-button {
+  padding: 9px 16px;
+  margin-bottom: 20px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background-color: #ffffff;
+  color: #68716a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-filters-button:hover {
+  background-color: #eaf2eb;
+  color: #315c43;
+  border-color: #b8cfbc;
+}
+
+
+/* Transaction Search and Filters */
+
+.transaction-search {
+  margin: 0 0 20px;
+}
+
+.transaction-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border: 1px solid #e1e7df;
+  border-radius: 10px;
+  background: #fbfcfa;
+  color: #303830;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.transaction-search input::placeholder {
+  color: #9aa39a;
+}
+
+.transaction-search input:focus {
+  outline: none;
+  border-color: #477a59;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(71, 122, 89, 0.10);
+}
+
+/* Filter panel */
+
+.transaction-filter,
+.date-filter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.transaction-filter {
+  margin: 0;
+}
+
+.transaction-filter label,
+.date-filter label {
+  color: #58645a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.transaction-filter select,
+.date-filter input {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #e1e7df;
+  border-radius: 9px;
+  background-color: #fbfcfa;
+  color: #303830;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.transaction-filter select:focus,
+.date-filter input:focus {
+  border-color: #477a59;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(71, 122, 89, 0.10);
+}
+
+/* Date filters */
+
+.date-filter {
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+
+.date-filter div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+/* Clear filters */
+
+.clear-filters-button {
+  min-height: 42px;
+  padding: 10px 16px;
+  margin: 0;
+  border: 1px solid #dfe5dd;
+  border-radius: 9px;
+  background-color: #ffffff;
+  color: #58645a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.clear-filters-button:hover {
+  background-color: #eaf2eb;
+  border-color: #b8cfbc;
+  color: #315c43;
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .transaction-filter,
+  .date-filter {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .date-filter div {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .date-filter input {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.filter-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px 28px;
+  padding: 18px;
+  margin-bottom: 20px;
+  background: #f8faf7;
+  border: 1px solid #edf0eb;
+  border-radius: 12px;
+}
+
+
+/* Transaction Search */
+
+.transaction-search {
+  margin-bottom: 20px;
+}
+
+.transaction-search input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 18px;
+  border: 1px solid #e1e7df;
+  border-radius: 10px;
+  background: #fbfcfa;
+  color: #303830;
+  font-size: 14px;
+  transition: 0.2s ease;
+}
+
+.transaction-search input:focus {
+  outline: none;
+  border-color: #477a59;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(71, 122, 89, 0.10);
+}
+
+/* Filter Controls Container */
+
+.filter-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #f8faf7;
+  border: 1px solid #edf0eb;
+  border-radius: 12px;
+}
+
+/* Transaction Type Filter */
+
+.transaction-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.transaction-filter label,
+.date-filter label {
+  color: #58645a;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.transaction-filter select {
+  min-height: 42px;
+  padding: 9px 14px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #303830;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Date Filters */
+
+.date-filter {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 0;
+}
+
+.date-filter div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.date-filter input {
+  min-height: 42px;
+  box-sizing: border-box;
+  padding: 9px 12px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #303830;
+  font-size: 13px;
+}
+
+/* Input Focus */
+
+.transaction-filter select:focus,
+.date-filter input:focus {
+  outline: none;
+  border-color: #477a59;
+  box-shadow: 0 0 0 3px rgba(71, 122, 89, 0.10);
+}
+
+/* Clear Filters */
+
+.clear-filters-button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #58645a;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.clear-filters-button:hover {
+  background: #eaf2eb;
+  border-color: #b8cfbc;
+  color: #315c43;
+}
+
+/* Responsive Filters */
+
+@media (max-width: 700px) {
+  .filter-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .transaction-filter {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .transaction-filter select {
+    width: 100%;
+  }
+
+  .date-filter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .date-filter div {
+    justify-content: space-between;
+  }
+
+  .date-filter input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .clear-filters-button {
+    align-self: flex-start;
+  }
+}
