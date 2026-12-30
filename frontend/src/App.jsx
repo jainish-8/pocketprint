@@ -5,6 +5,16 @@ import './App.css'
 function App() {
   const [transactions, setTransactions] = useState([])
   const [editingId, setEditingId] = useState(null)
+  const [monthlySummary, setMonthlySummary] = useState(null)
+
+const [selectedMonth, setSelectedMonth] = useState(() => {
+  const today = new Date()
+
+  return `${today.getFullYear()}-${String(
+    today.getMonth() + 1
+  ).padStart(2, '0')}`
+})
+
   const [notification, setNotification] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
@@ -184,6 +194,7 @@ if (!confirmDelete) return
     }
   }
 
+
   useEffect(() => {
     async function loadTransactions() {
       await fetchTransactions()
@@ -191,6 +202,31 @@ if (!confirmDelete) return
 
     loadTransactions()
   }, [])
+
+  useEffect(() => {
+  const loadMonthlySummary = async () => {
+    try {
+      const [year, month] = selectedMonth.split('-')
+
+      const response = await fetch(
+        `http://127.0.0.1:8002/summary/monthly?year=${year}&month=${Number(month)}`
+      )
+
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`)
+      }
+
+      const data = await response.json()
+      setMonthlySummary(data)
+
+    } catch (error) {
+      console.error('Error fetching monthly summary:', error)
+    }
+  }
+
+  loadMonthlySummary()
+}, [selectedMonth])
+
 
   useEffect(() => {
     if (!notification) return
@@ -235,6 +271,50 @@ if (!confirmDelete) return
 
           <h2>Your financial overview</h2>
           <p>Your money, made easier to understand.</p>
+          <div className="monthly-summary">
+  <div className="monthly-summary-heading">
+    <h2>Monthly Overview</h2>
+
+    <input
+      type="month"
+      value={selectedMonth}
+      onChange={(event) => setSelectedMonth(event.target.value)}
+    />
+  </div>
+{monthlySummary && (
+  <div className="summary-cards">
+    <div className="summary-card balance">
+      <p>Monthly Balance</p>
+      <h3>
+        {Number(monthlySummary.balance).toLocaleString('en-IN', {
+          style: 'currency',
+          currency: 'INR'
+        })}
+      </h3>
+    </div>
+
+    <div className="summary-card income">
+      <p>Monthly Income</p>
+      <h3>
+        {Number(monthlySummary.total_income).toLocaleString('en-IN', {
+          style: 'currency',
+          currency: 'INR'
+        })}
+      </h3>
+    </div>
+
+    <div className="summary-card expense">
+      <p>Monthly Expenses</p>
+      <h3>
+        {Number(monthlySummary.total_expenses).toLocaleString('en-IN', {
+          style: 'currency',
+          currency: 'INR'
+        })}
+      </h3>
+    </div>
+  </div>
+)}
+</div>
 
           <div className="summary-cards">
             <div className="summary-card balance">

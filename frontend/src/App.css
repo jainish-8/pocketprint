@@ -804,3 +804,57 @@
     align-self: flex-start;
   }
 }
+
+/* Monthly Financial Overview */
+
+.monthly-summary {
+  margin-top: 36px;
+  padding: 28px;
+  background-color: #ffffff;
+  border: 1px solid #e8ebe5;
+  border-radius: 14px;
+}
+
+.monthly-summary-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.monthly-summary-heading h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #303830;
+}
+
+.monthly-summary-heading input {
+  padding: 10px 14px;
+  border: 1px solid #dfe5dd;
+  border-radius: 8px;
+  background-color: #fbfcfa;
+  color: #303830;
+  font-size: 14px;
+}
+
+.monthly-summary-heading input:focus {
+  outline: none;
+  border-color: #477a59;
+  box-shadow: 0 0 0 3px rgba(71, 122, 89, 0.12);
+}
+
+.monthly-summary .summary-cards {
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .monthly-summary {
+    padding: 20px;
+  }
+
+  .monthly-summary-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
